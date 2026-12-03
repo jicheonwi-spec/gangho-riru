@@ -78,7 +78,9 @@ function route() {
   const [path, encodedName] = window.location.hash.slice(1).split('/');
   const page = path === 'lorebook' ? 'lore' : Object.hasOwn(routes, path) ? path : 'world';
   try {
-    return { page, name: encodedName && decodeURIComponent(encodedName) };
+    const name = encodedName && decodeURIComponent(encodedName);
+    const renamed = name && lists[page]?.find((item) => item.aliases?.includes(name));
+    return { page, name: renamed?.name ?? name };
   } catch {
     return { page };
   }
@@ -106,7 +108,8 @@ function searchPriority(item, query) {
   const name = normalized(entryName(item));
   if (name === query) return 0;
   if (name.includes(query)) return 1;
-  if (keywordsOf(item).split(',').some((keyword) => normalized(keyword).includes(query))) return 2;
+  const searchTerms = [...keywordsOf(item).split(','), ...(item.aliases || [])];
+  if (searchTerms.some((term) => normalized(term).includes(query))) return 2;
   const outfits = (item.plot?.outfits || []).flatMap(({ name, description }) => [name, description]);
   const descriptions = [
     item.short, item.body, item.past, item.plot?.short, item.plot?.body,
