@@ -98,9 +98,12 @@ main { padding-block: 33px 48px; min-height: 300px; }
 .detail h3, .subtitle, .tags { overflow-wrap: anywhere; }
 .keyword-area:empty, .actions:empty { display: none; }
 .description > .actions { margin-top: 11px; }
-.fields { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: 7px 14px; margin: 0; }
-.fields dt { font-weight: 700; color: var(--violet); }
-.fields dd { margin: 0; overflow-wrap: anywhere; }
+.fields { margin: 0; }
+.description > p + .fields { margin-top: 12px; }
+.fields > div { display: grid; grid-template-columns: clamp(3.2rem, 9vw, 5rem) minmax(0, 1fr); align-items: baseline; gap: clamp(8px, 2vw, 16px); padding-block: 8px; }
+.fields > div + div { border-top: 1px solid var(--border); }
+.fields dt { font-weight: 700; color: var(--violet); overflow-wrap: anywhere; }
+.fields dd { margin: 0; }
 footer { border-top: 1px solid var(--border); padding: 14px 0 22px; color: var(--muted); font-size: .875rem; }
 .toast { position: fixed; z-index: 2; right: 18px; bottom: 13px; margin: 0; max-width: calc(100% - 36px); padding: 10px 16px; border: 1px solid #8b6a80; border-radius: 6px; background: #302433; color: var(--ink); box-shadow: 0 8px 28px #0006; }
 @media (max-width: 760px) {

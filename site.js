@@ -110,10 +110,9 @@ function searchPriority(item, query) {
   if (name.includes(query)) return 1;
   const searchTerms = [...keywordsOf(item).split(','), ...(item.aliases || [])];
   if (searchTerms.some((term) => normalized(term).includes(query))) return 2;
-  const outfits = (item.plot?.outfits || []).flatMap(({ name, description }) => [name, description]);
   const descriptions = [
     item.short, item.body, item.past, item.plot?.short, item.plot?.body,
-    item.plot?.extra, item.book?.short, item.book?.body, ...outfits,
+    item.plot?.extra, item.book?.short, item.book?.body,
   ];
   return descriptions.some((value) => value && normalized(value).includes(query)) ? 3 : -1;
 }
@@ -137,6 +136,35 @@ function displayDescription(title, content) {
   section.append(element('h4', title));
   section.append(typeof content === 'string' ? element('p', content) : content);
   return section;
+}
+
+function formatCharacterDescription(text) {
+  const fieldPattern = /^(?:□\s*)?(이름|성별|나이|외모|외형|몸매|소속|지위|직책|직업|경지|별호|무기|무공|성격|행동|말투|특징|특이사항|과거)\s*(?:·|[:：])\s*(.*)$/;
+  const introduction = [];
+  const fields = [];
+  let lines = introduction;
+  for (const line of text.split(/\r?\n/)) {
+    const match = line.match(fieldPattern) || line.match(/^■\s*(\S.*?)\s*$/);
+    if (match) {
+      lines = [match[2] || ''];
+      fields.push({ label: match[1], lines });
+    } else {
+      lines.push(line);
+    }
+  }
+  if (!fields.length) return text;
+
+  const content = document.createDocumentFragment();
+  const opening = introduction.join('\n').trim();
+  if (opening) content.append(element('p', opening));
+  const definitions = element('dl', undefined, 'fields');
+  for (const field of fields) {
+    const row = element('div');
+    row.append(element('dt', field.label), element('dd', field.lines.join('\n').trim()));
+    definitions.append(row);
+  }
+  content.append(definitions);
+  return content;
 }
 
 function renderPortraits(item) {
@@ -219,7 +247,6 @@ function renderDetail(item, page) {
     ? item.book.body
     : '';
   const bookShort = item.book?.short && item.book.short !== short ? item.book.short : '';
-  const outfits = (item.plot?.outfits || []).filter(({ name, description }) => name || description);
   const sections = [
     ['기본 설명', basic, '기본 설명 복사'],
     ['설정집 짧은 설명', bookShort],
@@ -230,25 +257,17 @@ function renderDetail(item, page) {
   const fullText = [
     ...header,
     ...sections.map(([title, value]) => `${title}\n${value}`),
-    ...outfits.map(({ name, description }) => [name, description].filter(Boolean).join('\n')),
   ].join('\n\n');
   actions.append(copyButton('항목 전체 복사', fullText, true));
   if (basic) actions.append(copyButton('기본 설명 복사', basic), element('span', lengthLabel(basic), 'measure'));
   for (const [title, value, copyLabel] of sections) {
-    const section = displayDescription(title, value);
+    const section = displayDescription(title, formatCharacterDescription(value));
     if (copyLabel && value !== basic) {
       const sectionActions = element('div', undefined, 'actions');
       sectionActions.append(copyButton(copyLabel, value), element('span', lengthLabel(value), 'measure'));
       section.append(sectionActions);
     }
     detail.append(section);
-  }
-  if (outfits.length) {
-    const definitions = element('dl', undefined, 'fields');
-    for (const { name, description } of outfits) {
-      definitions.append(element('dt', name), element('dd', description));
-    }
-    detail.append(displayDescription('의상', definitions));
   }
 }
 
