@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="낭만강호 리루 AI 채팅용 세계관, 캐릭터, 세부 설정 로어북.">
+  <title>낭만강호 | 리루 설정집</title>
+  <link rel="stylesheet" href="site.css">
+  <script src="world.js" defer></script>
+  <script src="characters.js" defer></script>
+  <script src="lore.js" defer></script>
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <header class="hero">
+    <div class="wrap hero-content">
+      <p class="overline">리루 AI 채팅 설정집</p>
+      <h1>낭만강호</h1>
+      <p class="hero-description">통합 무림 세계관</p>
+    </div>
+  </header>
+  <div class="wrap">
+    <nav class="tabs" aria-label="설정집 메뉴">
+      <a href="#world" data-page="world" aria-current="page">세계관</a>
+      <a href="#characters" data-page="characters">캐릭터 <span id="character-count"></span></a>
+      <a href="#lore" data-page="lore">세부 설정 로어북 <span id="lore-count"></span></a>
+    </nav>
+    <main id="main" tabindex="-1">
+      <noscript>설정집의 목록과 복사 기능을 사용하려면 JavaScript를 켜 주세요.</noscript>
+      <section id="world" aria-labelledby="world-title">
+        <div class="section-head">
+          <h2 id="world-title">세계관 프롬프트</h2>
+          <div class="actions">
+            <span class="measure" id="world-length"></span>
+            <button class="copy primary" id="copy-world" type="button">프롬프트 복사</button>
+          </div>
+        </div>
+        <article class="world-sheet" id="world-text"></article>
+        <details class="sources">
+          <summary>참고 자료</summary>
+          <ul>
+            <li><a href="https://zeta-ai.io/ko/zeta-labs?to=%2Fko%2Fvn%2Fsourcebooks%2F12d65bd2-b9ae-474d-9cee-ffb2063a62c5%2Fedit">제타 설정집 · 세계관, 캐릭터북, 로어북</a></li>
+            <li><a href="https://zeta-ai.io/ko/zeta-labs?to=%2Fko%2Fvn%2Fplots%2F62bde43a-df5d-49a2-8f76-6389ee94e793%2Fedit">제타 작품 · 등장인물</a></li>
+          </ul>
+        </details>
+      </section>
+      <section id="catalog" aria-labelledby="catalog-title" hidden>
+        <div class="section-head"><h2 id="catalog-title"></h2></div>
+        <div class="catalog-layout">
+          <aside class="index-panel" aria-label="항목 찾기">
+            <div class="filters">
+              <label class="search-field">검색 <input id="search" type="search" autocomplete="off" placeholder="이름, 키워드, 설명"></label>
+              <label>분류 <select id="group"></select></label>
+              <label id="life-field">생존 상태 <select id="life"></select></label>
+              <p id="results" aria-live="polite"></p>
+            </div>
+            <ul id="entries" class="entries"></ul>
+          </aside>
+          <article class="detail" id="detail" aria-labelledby="detail-title"></article>
+        </div>
+      </section>
+    </main>
+    <footer>낭만강호 설정집 · 리루 AI 채팅 제작 자료</footer>
+  </div>
+  <p class="toast" id="notice" role="status" hidden></p>
+</body>
+</html>
