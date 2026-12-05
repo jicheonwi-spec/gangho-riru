@@ -139,7 +139,7 @@ function displayDescription(title, content) {
 }
 
 function formatCharacterDescription(text) {
-  const fieldPattern = /^(?:□\s*)?(이름|성별|나이|외모|외형|몸매|소속|지위|직책|직업|경지|별호|무기|무공|성격|행동|말투|특징|특이사항|과거)\s*(?:·|[:：])\s*(.*)$/;
+  const fieldPattern = /^(?:□\s*)?(이름|성별|나이|외모|외형|몸매|소속|지위|직책|직업|경지|술사 등급|별호|무기|무공|심상무도|성격|행동|말투|특징|특이사항|과거)\s*(?:·|[:：])\s*(.*)$/;
   const introduction = [];
   const fields = [];
   let lines = introduction;
