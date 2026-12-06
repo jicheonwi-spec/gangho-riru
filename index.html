@@ -6,11 +6,12 @@
   <meta name="color-scheme" content="dark">
   <meta name="description" content="낭만강호 리루 AI 채팅용 세계관, 캐릭터, 세부 설정 로어북.">
   <title>낭만강호 | 리루 설정집</title>
-  <link rel="stylesheet" href="site.css?v=character-sections">
-  <script src="world.js?v=four-shamans" defer></script>
-  <script src="characters.js?v=four-shamans" defer></script>
-  <script src="lore.js?v=four-shamans" defer></script>
-  <script src="site.js?v=spirit-disciplines" defer></script>
+  <link rel="stylesheet" href="site.css?v=essential-prompts">
+  <script src="world.js?v=essential-prompts" defer></script>
+  <script src="prompts.js?v=essential-prompts" defer></script>
+  <script src="characters.js?v=essential-prompts" defer></script>
+  <script src="lore.js?v=essential-prompts" defer></script>
+  <script src="site.js?v=essential-prompts" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -24,6 +25,7 @@
   <div class="wrap">
     <nav class="tabs" aria-label="설정집 메뉴">
       <a href="#world" data-page="world" aria-current="page">세계관</a>
+      <a href="#prompts" data-page="prompts">필수 프롬포트</a>
       <a href="#characters" data-page="characters">캐릭터 <span id="character-count"></span></a>
       <a href="#lore" data-page="lore">세부 설정 로어북 <span id="lore-count"></span></a>
     </nav>
@@ -45,6 +47,16 @@
             <li><a href="https://zeta-ai.io/ko/zeta-labs?to=%2Fko%2Fvn%2Fplots%2F62bde43a-df5d-49a2-8f76-6389ee94e793%2Fedit">제타 작품 · 등장인물</a></li>
           </ul>
         </details>
+      </section>
+      <section id="prompts" aria-labelledby="prompts-title" hidden>
+        <div class="section-head">
+          <h2 id="prompts-title">필수 프롬포트</h2>
+          <div class="actions">
+            <span class="measure" id="prompts-length"></span>
+            <button class="copy primary" id="copy-prompts" type="button">프롬프트 복사</button>
+          </div>
+        </div>
+        <article class="world-sheet" id="prompts-text"></article>
       </section>
       <section id="catalog" aria-labelledby="catalog-title" hidden>
         <div class="section-head"><h2 id="catalog-title"></h2></div>

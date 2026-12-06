@@ -1,7 +1,7 @@
 const byId = (id) => document.getElementById(id);
 const lengthLabel = (value) => `${Array.from(value).length.toLocaleString('ko-KR')}자`;
-const worldText = globalThis.ganghoWorld;
-const routes = { world: '세계관', characters: '캐릭터', lore: '세부 설정 로어북' };
+const promptDocuments = { world: globalThis.ganghoWorld, prompts: globalThis.ganghoEssentialPrompts };
+const routes = { world: '세계관', prompts: '필수 프롬포트', characters: '캐릭터', lore: '세부 설정 로어북' };
 const characterGroup = { plot: '작품 등장인물', book: '설정집 캐릭터북' };
 const lists = {
   characters: globalThis.ganghoCharacters,
@@ -309,14 +309,15 @@ function renderCatalog(page, name) {
 function renderRoute() {
   const { page, name } = route();
   const pageChanged = page !== currentPage;
+  const isCatalog = Object.hasOwn(lists, page);
   currentPage = page;
-  byId('world').hidden = page !== 'world';
-  byId('catalog').hidden = page === 'world';
+  for (const promptPage of Object.keys(promptDocuments)) byId(promptPage).hidden = page !== promptPage;
+  byId('catalog').hidden = !isCatalog;
   for (const tab of tabs) {
     if (tab.dataset.page === page) tab.setAttribute('aria-current', 'page');
     else tab.removeAttribute('aria-current');
   }
-  if (page === 'world') return;
+  if (!isCatalog) return;
   byId('catalog-title').textContent = routes[page];
   const item = lists[page].find((entry) => entryName(entry) === name);
   const state = filters[page];
@@ -338,11 +339,13 @@ function onFilter() {
   renderCatalog(currentPage, route().name);
 }
 
-byId('world-text').append(element('p', worldText));
-byId('world-length').textContent = lengthLabel(worldText);
+for (const [page, promptText] of Object.entries(promptDocuments)) {
+  byId(`${page}-text`).append(element('p', promptText));
+  byId(`${page}-length`).textContent = lengthLabel(promptText);
+  byId(`copy-${page}`).addEventListener('click', () => copyText(promptText));
+}
 byId('character-count').textContent = lists.characters.length;
 byId('lore-count').textContent = lists.lore.length;
-byId('copy-world').addEventListener('click', () => copyText(worldText));
 document.querySelector('.skip').addEventListener('click', (event) => {
   event.preventDefault();
   byId('main').focus();
