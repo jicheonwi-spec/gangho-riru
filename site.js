@@ -2,17 +2,18 @@ const byId = (id) => document.getElementById(id);
 const lengthLabel = (value) => `${Array.from(value).length.toLocaleString('ko-KR')}자`;
 const promptDocuments = { world: globalThis.ganghoWorld, prompts: globalThis.ganghoEssentialPrompts };
 const routes = { world: '세계관', prompts: '필수 프롬포트', characters: '캐릭터', lore: '세부 설정 로어북' };
-const characterGroup = { plot: '작품 등장인물', book: '설정집 캐릭터북' };
 const lists = {
   characters: globalThis.ganghoCharacters,
   lore: globalThis.ganghoLore.filter(({ name, short, keywords, body }) => name || short || keywords || body),
 };
-const filters = { characters: { query: '', group: '', life: '' }, lore: { query: '', group: '', life: '' } };
+const emptyFilters = { query: '', group: '', life: '', importance: '' };
+const filters = { characters: { ...emptyFilters }, lore: { ...emptyFilters } };
 const tabs = [...document.querySelectorAll('.tabs a')];
 const detail = byId('detail');
 const search = byId('search');
 const group = byId('group');
 const life = byId('life');
+const importance = byId('importance');
 let currentPage;
 let noticeTimer;
 
@@ -91,16 +92,17 @@ function normalized(value) {
 }
 
 function keywordsOf(item) {
-  return item.keywords || item.book?.keywords || '';
+  return item.keywords || item.plot?.keywords || item.book?.keywords || '';
 }
 
 function shortOf(item) {
   return item.short || item.plot?.short || item.book?.short || '';
 }
 
-function groupsOf(item, page) {
-  if (page === 'lore') return item.group ? [item.group] : [];
-  return Object.keys(characterGroup).filter((source) => item[source]);
+function matchesFilters(item, state) {
+  return (!state.group || item.group === state.group)
+    && (!state.life || state.life === (item.status || '미기재'))
+    && (!state.importance || Boolean(item.rank) === (state.importance === 'ranked'));
 }
 
 function searchPriority(item, query) {
@@ -119,16 +121,16 @@ function searchPriority(item, query) {
 
 function configureFilters(page) {
   const state = filters[page];
-  const groups = page === 'characters'
-    ? Object.keys(characterGroup)
-    : [...new Set(lists[page].flatMap((item) => groupsOf(item, page)))];
-  group.replaceChildren(new Option('전체', ''), ...groups.map((key) => new Option(characterGroup[key] || key, key)));
+  const groups = [...new Set(lists[page].map((item) => item.group).filter(Boolean))];
+  group.replaceChildren(new Option('전체', ''), ...groups.map((name) => new Option(name, name)));
   const statuses = [...new Set(lists.characters.map((item) => item.status || '미기재'))];
   life.replaceChildren(new Option('전체', ''), ...statuses.map((status) => new Option(status, status)));
   search.value = state.query;
   group.value = state.group;
   life.value = state.life;
+  importance.value = state.importance;
   byId('life-field').hidden = page !== 'characters';
+  byId('importance-field').hidden = page !== 'characters';
 }
 
 function displayDescription(title, content) {
@@ -212,7 +214,7 @@ function renderDetail(item, page) {
   const identity = element('div', undefined, 'identity');
   const labels = element('div', undefined, 'actions');
   if (item.rank) labels.append(element('span', `${item.rank}위`, 'tag'));
-  for (const key of groupsOf(item, page)) labels.append(element('span', characterGroup[key] || key, 'tag'));
+  if (item.group) labels.append(element('span', item.group, 'tag'));
   if (item.status) labels.append(statusBadge(item.status));
   const intro = element('div');
   intro.append(labels, heading);
@@ -275,8 +277,7 @@ function renderCatalog(page, name) {
   const state = filters[page];
   const query = normalized(state.query);
   const items = lists[page]
-    .filter((item) => (!state.group || groupsOf(item, page).includes(state.group))
-      && (!state.life || state.life === (item.status || '미기재')))
+    .filter((item) => matchesFilters(item, state))
     .map((item) => ({ item, priority: searchPriority(item, query) }))
     .filter(({ priority }) => priority >= 0)
     .sort((left, right) => left.priority - right.priority)
@@ -321,10 +322,8 @@ function renderRoute() {
   byId('catalog-title').textContent = routes[page];
   const item = lists[page].find((entry) => entryName(entry) === name);
   const state = filters[page];
-  if (item && ((state.group && !groupsOf(item, page).includes(state.group))
-    || (state.life && state.life !== (item.status || '미기재'))
-    || searchPriority(item, normalized(state.query)) < 0)) {
-    Object.assign(state, { query: '', group: '', life: '' });
+  if (item && (!matchesFilters(item, state) || searchPriority(item, normalized(state.query)) < 0)) {
+    Object.assign(state, emptyFilters);
     configureFilters(page);
   } else if (pageChanged) {
     configureFilters(page);
@@ -334,7 +333,7 @@ function renderRoute() {
 }
 
 function onFilter() {
-  filters[currentPage] = { query: search.value, group: group.value, life: life.value };
+  filters[currentPage] = { query: search.value, group: group.value, life: life.value, importance: importance.value };
   byId('entries').scrollTop = 0;
   renderCatalog(currentPage, route().name);
 }
@@ -353,6 +352,7 @@ document.querySelector('.skip').addEventListener('click', (event) => {
 search.addEventListener('input', onFilter);
 group.addEventListener('change', onFilter);
 life.addEventListener('change', onFilter);
+importance.addEventListener('change', onFilter);
 byId('entries').addEventListener('click', (event) => {
   const link = event.target.closest('a');
   if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

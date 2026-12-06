@@ -9,9 +9,9 @@
   <link rel="stylesheet" href="site.css?v=essential-prompts">
   <script src="world.js?v=essential-prompts" defer></script>
   <script src="prompts.js?v=char-and-masu" defer></script>
-  <script src="characters.js?v=char-and-masu" defer></script>
-  <script src="lore.js?v=char-and-masu" defer></script>
-  <script src="site.js?v=essential-prompts" defer></script>
+  <script src="characters.js?v=expanded-catalog" defer></script>
+  <script src="lore.js?v=expanded-catalog" defer></script>
+  <script src="site.js?v=expanded-catalog" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -66,6 +66,13 @@
               <label class="search-field">검색 <input id="search" type="search" autocomplete="off" placeholder="이름, 키워드, 설명"></label>
               <label>분류 <select id="group"></select></label>
               <label id="life-field">생존 상태 <select id="life"></select></label>
+              <label id="importance-field">비중 순위
+                <select id="importance">
+                  <option value="">전체</option>
+                  <option value="ranked">1~100위</option>
+                  <option value="unranked">순위 미지정</option>
+                </select>
+              </label>
               <p id="results" aria-live="polite"></p>
             </div>
             <ul id="entries" class="entries"></ul>
