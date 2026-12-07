@@ -169,11 +169,8 @@ function formatCharacterDescription(text) {
   return content;
 }
 
-function renderPortraits(item) {
-  const portraits = element('div', undefined, 'portrait-pair');
-  const slots = [['프로필 사진', 'profile-frame', item.profile]];
-  if (item.halfPortrait) slots.push(['반신 사진', 'profile-frame', item.halfPortrait]);
-  slots.push(['원본 이미지', 'original-frame', item.original]);
+function renderPortraits(name, slots, gallery = false) {
+  const portraits = element('div', undefined, gallery ? 'portrait-gallery' : 'portrait-pair');
   for (const [label, frameClass, src] of slots) {
     const figure = element('figure', undefined, 'portrait-column');
     figure.append(element('figcaption', label));
@@ -184,8 +181,9 @@ function renderPortraits(item) {
       link.target = '_blank';
       link.rel = 'noopener';
       const image = element('img');
-      image.alt = `${item.name} ${label}`;
+      image.alt = `${name} ${label}`;
       image.decoding = 'async';
+      if (gallery) image.loading = 'lazy';
       image.addEventListener('error', () => link.replaceWith(empty()), { once: true });
       image.src = src;
       link.append(image);
@@ -220,8 +218,21 @@ function renderDetail(item, page) {
   intro.append(labels, heading);
   const short = shortOf(item);
   if (short) intro.append(element('p', short, 'subtitle'));
-  if (isCharacter) identity.append(renderPortraits(item));
+  const [primary, ...variants] = isCharacter
+    ? (globalThis.ganghoPortraits?.[item.name] || []).map((filename) => `portraits/${encodeURIComponent(filename)}`)
+    : [];
+  if (isCharacter) {
+    const slots = [['프로필 사진', 'profile-frame', primary || item.profile]];
+    if (item.halfPortrait) slots.push(['반신 사진', 'profile-frame', item.halfPortrait]);
+    if (item.original) slots.push(['원본 이미지', 'original-frame', item.original]);
+    identity.append(renderPortraits(item.name, slots));
+  }
   identity.append(intro);
+  detail.append(identity);
+  if (variants.length) {
+    const slots = variants.map((src, index) => [`프로필 ${index + 2}`, 'profile-frame', src]);
+    detail.append(renderPortraits(item.name, slots, true));
+  }
 
   const keywords = keywordsOf(item);
   const keywordArea = element('div', undefined, 'keyword-area');
@@ -232,7 +243,7 @@ function renderDetail(item, page) {
     keywordArea.append(tags);
   }
   const actions = element('div', undefined, 'actions');
-  detail.append(identity, keywordArea, actions);
+  detail.append(keywordArea, actions);
 
   const header = [entryName(item), short, keywords && `키워드\n${keywords}`, item.status && `생존 상태: ${item.status}`].filter(Boolean);
   if (!isCharacter) {
