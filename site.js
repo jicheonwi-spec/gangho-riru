@@ -2,8 +2,14 @@ const byId = (id) => document.getElementById(id);
 const lengthLabel = (value) => `${Array.from(value).length.toLocaleString('ko-KR')}자`;
 const promptDocuments = { world: globalThis.ganghoWorld, prompts: globalThis.ganghoEssentialPrompts };
 const routes = { world: '세계관', prompts: '필수 프롬포트', characters: '캐릭터', lore: '세부 설정 로어북' };
+const characters = globalThis.ganghoCharacters;
+const portraitFiles = globalThis.ganghoPortraits || {};
+const characterNames = new Set(characters.map(({ name }) => name));
+const portraitOnlyCharacters = Object.keys(portraitFiles)
+  .filter((name) => !characterNames.has(name))
+  .map((name) => ({ name }));
 const lists = {
-  characters: globalThis.ganghoCharacters,
+  characters: [...characters, ...portraitOnlyCharacters],
   lore: globalThis.ganghoLore.filter(({ name, short, keywords, body }) => name || short || keywords || body),
 };
 const emptyFilters = { query: '', group: '', life: '', importance: '' };
@@ -219,7 +225,7 @@ function renderDetail(item, page) {
   const short = shortOf(item);
   if (short) intro.append(element('p', short, 'subtitle'));
   const [primary, ...variants] = isCharacter
-    ? (globalThis.ganghoPortraits?.[item.name] || []).map((filename) => `portraits/${encodeURIComponent(filename)}`)
+    ? (portraitFiles[item.name] || []).map((filename) => `portraits/${encodeURIComponent(filename)}?v=portrait-gallery-update`)
     : [];
   if (isCharacter) {
     const slots = [['프로필 사진', 'profile-frame', primary || item.profile]];
